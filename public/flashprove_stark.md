@@ -24,7 +24,9 @@ Qiitaには久しぶりの投稿です！
 
 https://www.anthropic.com/research/provable-inference
 
-実はこの**FlashProve**なんですがゼロ知識証明が採用されており、その仕組みのベースを開発したのは L2ブロックチェーンの一つである**StarkNet**を開発した**StarkWare社**です。
+実はこのFlashProveなんですがモデルの重みを秘匿したまま推論結果の正当性を検証するために **ゼロ知識証明（zkSNARK）**が採用されています。
+
+その暗号学的な仕組みにはL2ブロックチェーンの一つであるStarknetでも活用されているSTARKと共通する技術が数多く登場します。
 
 https://starkware.co/
 
@@ -45,7 +47,6 @@ FlashProveは、Anthropicが発表した大規模言語モデル（LLM）向け�
 モデルの重み（パラメータ）を非公開にしたまま、 **「特定のモデルによって生成された応答であること」** を **ゼロ知識証明（zkSNARK）** で検証できるというものです！
 
 論文の共同著者にはAnthropicの研究者（Roy Rinberg氏、Alex Allain氏ら）の他、EPFLの教授であり**StarkWareの共同創業者・共同発明者でもある Alessandro Chiesa氏** や EPFL・MITの研究チームが名を連ねています！
-
 
 ソースは以下のGitHubリポジトリから参照することができます！
 
