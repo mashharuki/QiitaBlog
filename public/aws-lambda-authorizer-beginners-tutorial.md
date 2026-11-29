@@ -7,7 +7,7 @@ tags:
   - cognito
   - CDK
 private: false
-updated_at: '2026-01-14T22:33:47+09:00'
+updated_at: '2026-01-14T22:37:20+09:00'
 id: 60ca15600c4a8cdfc148
 organization_url_name: null
 slide: false

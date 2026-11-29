@@ -1,5 +1,5 @@
 ---
-title: AnthropicのFlashProveは何を証明する？ Leanの保証とRustで学ぶSTARKの仕組み
+title: AnthropicのFlashProveは何を証明している？ Leanによる形式検証とRustで学ぶSTARKの仕組み
 tags:
   - 'AI'
   - 'Rust'
