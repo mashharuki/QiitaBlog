@@ -12,6 +12,8 @@ id: 56c817bcf4c46cebd6dc
 organization_url_name: null
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 ![aptos.001.jpeg](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/1299653/9d5e2e21-edbd-15c9-7a04-bdb1ef494ceb.jpeg)
 

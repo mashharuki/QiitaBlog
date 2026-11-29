@@ -12,6 +12,8 @@ id: 69d6cece5732733ff7ee
 organization_url_name: unchain-tech
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 
 ![0.jpeg](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/1299653/c69fb297-906e-4f71-93d4-79cac7c3b0d6.jpeg)

@@ -10,6 +10,8 @@ id: 0483d7cb80fbdeea0de8
 organization_url_name: null
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 ## React.jsとNext.jsについて勉強しているので、その情報を共有するために投稿します。
 
