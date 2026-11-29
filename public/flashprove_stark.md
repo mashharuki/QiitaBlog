@@ -70,6 +70,10 @@ https://github.com/anthropics/FlashProve
 
 FlashProveにはコミット（Commit）、証明（Prove）、検証（Verify）の3段階があります。
 
+![FlashProveの3段階。提供者は重みを伏せたままコミットメントIDを事前公開する。ユーザーは独立した経路でIDを入手し、プロンプトに対して届いたトークンと証明を、事前のIDや公開ファイルを使って検証する。](https://raw.githubusercontent.com/mashharuki/QiitaBlog/main/public/images/flashprove-workflow.png)
+
+たとえばExact Matchでは、事前に入手したIDに対応する整数モデルが、そのプロンプトに対して同じトークンを選ぶことを確認できます。
+
 ### 1. モデルの重みにコミットする
 
 コミットはモデル提供者（プロバイダ）が推論の前に済ませます。

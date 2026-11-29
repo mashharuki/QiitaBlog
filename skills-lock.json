@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "irasutoya": {
+      "source": "hsol/irasutoya",
+      "commit": "9f58a007392570bd470e5b8cb34014471fc391b3",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "d2420302eb5d07a4a8f424c47bc6d72232839ed23dc503d02224b16b80ca4598"
+    }
+  }
+}
