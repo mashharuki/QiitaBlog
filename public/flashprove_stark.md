@@ -26,7 +26,7 @@ Qiitaには久しぶりの投稿です！
 
 https://www.anthropic.com/research/provable-inference
 
-FlashProveを使うと、モデルの重みを見せてもらわなくても推論結果を検証できます。ここで使うのがゼロ知識証明（zkSNARK）です。
+FlashProveを使うと、モデルの重みを見せてもらわなくても推論結果を検証できます。ここで使うのがゼロ知識証明です。
 
 仕組みを追っていくと、L2ブロックチェーンのStarknetが使うSTARKと共通する技術がいくつも出てきます。
 
