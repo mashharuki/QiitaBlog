@@ -12,6 +12,8 @@ id: 18f568eabeedefad2e5c
 organization_url_name: null
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 
 ![](https://storage.googleapis.com/zenn-user-upload/44130b7c9eea-20230804.jpeg)

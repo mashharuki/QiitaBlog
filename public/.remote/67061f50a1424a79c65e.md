@@ -12,6 +12,8 @@ id: 67061f50a1424a79c65e
 organization_url_name: null
 slide: false
 ignorePublish: false
+posting_campaign_uuid: 43ff3363e32f43d7507c
+agreed_posting_campaign_term: true
 ---
 
 # はじめに

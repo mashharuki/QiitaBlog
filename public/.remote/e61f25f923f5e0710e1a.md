@@ -12,6 +12,8 @@ id: e61f25f923f5e0710e1a
 organization_url_name: null
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 
 ![title.png](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/1299653/74c99fa2-0b6c-48de-9ba6-1b69bb86d936.png)

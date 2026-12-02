@@ -12,6 +12,8 @@ id: 138fa0c11183e89be7d5
 organization_url_name: unchain-tech
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 
 :::note info
