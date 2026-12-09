@@ -77,7 +77,9 @@ node scripts/demo-fix.mjs --app-dir ~/proofgate-npm-demo
 <details>
 <summary>固定コミットと npm 版1.3.2で試す</summary>
 
-Node.js 26 を使い、`PATH` に elan が入っている環境で実行します。新しくクローンしたリポジトリを使って、一時ディレクトリにデモを用意します。
+Node.js 26 を使い、`PATH` に elan が入っている環境で実行します。
+
+以下のコマンドですぐに試せます！
 
 ```bash
 git clone https://github.com/mashharuki/proofgate.git proofgate-demo-src
