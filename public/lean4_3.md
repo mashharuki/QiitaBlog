@@ -1,14 +1,14 @@
 ---
 title: Lean4で作ったコードをLambda上で実行できるようにしてみた！
 tags:
-  - 'lean'
-  - '形式検証'
-  - 'API'
-  - 'aws'
-  - 'lambda'
+  - lean
+  - 形式検証
+  - API
+  - AWS
+  - lambda
 private: false
-updated_at: ''
-id: null
+updated_at: '2026-12-12T23:58:04+09:00'
+id: f46edacda6428d3e7867
 organization_url_name: null
 slide: false
 ignorePublish: false

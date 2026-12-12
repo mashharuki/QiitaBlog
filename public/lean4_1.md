@@ -1,11 +1,11 @@
 ---
 title: あいうえお作文を使ってLeanで遊んでみた
 tags:
-  - 'lean'
-  - '形式検証'
-  - '静的解析'
+  - lean
+  - 形式検証
+  - 静的解析
 private: false
-updated_at: '2026-12-09T12:27:00+09:00'
+updated_at: '2026-12-12T23:58:04+09:00'
 id: d45e5bb174dfbfcbf7cf
 organization_url_name: null
 slide: false
