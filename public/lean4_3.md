@@ -18,6 +18,10 @@ agreed_posting_campaign_term: false
 
 # はじめに
 
+この記事は [AWS Community Builders Advent Calendar 2026](https://qiita.com/advent-calendar/2026/aws-community-builders) の23日目の投稿になります！
+
+https://qiita.com/advent-calendar/2026/aws-community-builders
+
 # 前回のおさらい
 
 # Lean4を使っていて感じた課題
