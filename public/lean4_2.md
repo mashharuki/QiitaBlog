@@ -102,7 +102,7 @@ curl -X POST localhost:3000/verify \
 # あいうえお ではなく あいうえわ にしてみます。
 curl -X POST localhost:3000/verify \
   -H 'Content-Type: application/json' \
-  -d '{"keyword":"あいうえお","poem":["あしたから本気出す","いつもそう言っている","うっかり昼まで寝て","えらい人に怒られて","わなじことを繰り返す"]}' | jq
+  -d '{"keyword":"あいうえお","poem":["あしたから本気出す","いつもそう言っている","うっかり昼まで寝て","えらい人に怒られて","たなじことを繰り返す"]}' | jq
 ```
 
 ```json
