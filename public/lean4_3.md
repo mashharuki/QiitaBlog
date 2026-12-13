@@ -7,7 +7,7 @@ tags:
   - AWS
   - lambda
 private: false
-updated_at: '2026-12-13T06:58:01+09:00'
+updated_at: '2026-12-13T09:15:06+09:00'
 id: f46edacda6428d3e7867
 organization_url_name: null
 slide: false
