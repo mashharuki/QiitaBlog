@@ -39,3 +39,7 @@ https://qiita.com/advent-calendar/2026/aws-community-builders
 # 早速試してみよう！
 
 # まとめ
+
+今回はここまでになります！
+
+読んでいただきありがとうございました！
