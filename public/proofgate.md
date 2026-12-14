@@ -16,6 +16,10 @@ ignorePublish: true
 
 ## はじめに
 
+この記事は [AWS Community Builders Advent Calendar 2026](https://qiita.com/advent-calendar/2026/aws-community-builders) の17日目の投稿になります！
+
+https://qiita.com/advent-calendar/2026/aws-community-builders
+
 AI に AWS CDK のコードを書いてもらうと構成を考えて形にするところまでは早いですよね。
 
 でも今回考えたのはそのコードが合成できたあとに IAM の権限などプロダクトにクリティカルに関係する権限周りの設計・実装をどのように確認・評価するかというです。
