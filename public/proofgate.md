@@ -32,10 +32,6 @@ AI に AWS CDK のコードを書いてもらうと構成を考えて形にす�
 
 ProofGate は **Kiroween Hackathon 2026** 期間中に開発しました。
 
-さらにこの記事は **AWS Community Builders Advent Calendar 2026** の参加記事も兼ねています！
-
-https://qiita.com/advent-calendar/2026/aws-community-builders
-
 結構面白いものができたと思うのでぜひ最後まで読んでいってください！
 
 https://github.com/mashharuki/proofgate
