@@ -7,7 +7,7 @@ tags:
   - lean
   - Kiro
 private: false
-updated_at: '2026-12-16T23:22:31+09:00'
+updated_at: '2026-12-16T23:23:36+09:00'
 id: c265e89881b20e74e376
 organization_url_name: null
 slide: false
