@@ -1,17 +1,19 @@
 ---
-title: "AIが生成したAWS CDKのコード、本当に安全？ Kiro × Lean 4で数学的に安全性を検証するツールを作ってみた！"
+title: AIが生成したAWS CDKのコード、本当に安全？ Kiro × Lean 4で数学的に安全性を検証するツールを作ってみた！
 tags:
   - AWS
   - CDK
   - IAM
-  - Lean
+  - lean
   - Kiro
 private: false
-updated_at: ''
-id: null
+updated_at: '2026-12-16T23:22:31+09:00'
+id: c265e89881b20e74e376
 organization_url_name: null
 slide: false
-ignorePublish: true
+ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 
 ## はじめに
