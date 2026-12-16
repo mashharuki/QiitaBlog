@@ -81,6 +81,7 @@ import AwsLambda.Context
 namespace AwsLambda
 open Lean
 
+-- 出力
 inductive Outcome where
   | response (json : Json)
   | error (kind : String)
@@ -111,6 +112,7 @@ RUN dnf install -y tar-1.34-1.amzn2023.0.4 zstd-1.5.5-1.amzn2023.0.1 gzip-1.12-1
 WORKDIR /src/lean
 COPY lean/lean-toolchain .
 
+# Leanコードが動くようにバイナリファイルをインストール＆パスを通す
 RUN version=$(sed 's@leanprover/lean4:v@@' lean-toolchain) && \
     curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/v${version}/lean-${version}-linux.tar.zst" -o /tmp/lean.tar.zst && \
     echo '07a633cc8d9151cbc08825ea4cdda50d4b02a2c9cb852c0131b13046f49cad7f  /tmp/lean.tar.zst' | sha256sum -c - && \
@@ -180,27 +182,249 @@ make deploy CDK_PROJECT=apigateway-lambda-dynamodb
 正常にデプロイされれば以下のように表示されるはずです！
 
 ```bash
+✅  LeanApiGatewayDynamoDb
 
+✨  Deployment time: 77.26s
+
+Outputs:
+LeanApiGatewayDynamoDb.FunctionName = LeanApiGatewayDynamoDb-ItemsHandler<固有値>
+LeanApiGatewayDynamoDb.ItemsUrl = https://<固有値>.execute-api.ap-northeast-1.amazonaws.com/items
+LeanApiGatewayDynamoDb.LogGroupName = LeanApiGatewayDynamoDb-Logs<固有値>
+LeanApiGatewayDynamoDb.TableName = LeanApiGatewayDynamoDb-Items<固有値>
 ```
 
 早速APIを呼び出してみましょう！
 
 ```bash
+# Hello from Lean というシンプルなデータを書き込んで呼び出してみるサンプルスクリプト
 (
   set -e
   items_url="$(aws cloudformation describe-stacks --stack-name LeanApiGatewayDynamoDb \
     --query "Stacks[0].Outputs[?OutputKey=='ItemsUrl'].OutputValue | [0]" --output text)"
   curl -fsS --request PUT --json '{"value":"Hello from Lean"}' "$items_url/demo"
   printf '\n'
+  # GET メソッドで呼び出し
   curl -fsS "$items_url/demo"
   printf '\n'
 )
 ```
 
+以下のように結果が返ってくれば成功です！！
+
+```json
+{
+  "id":"demo",
+  "value":"Hello from Lean"
+}
+```
+
+ちゃんとDynamoDB側でもデータが入っていることが確認できました！！
+
+![0.jpg](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/1299653/6b500ff0-48f2-4275-adf7-47fafe3e9f16.jpeg)
+
 検証が終わったら忘れずにクリーンアップしましょう！
 
 ```bash
 (cd infra/apigateway-lambda-dynamodb && npx --no-install cdk destroy LeanApiGatewayDynamoDb)
+```
+
+# コードの解説
+
+Lean用のDynamoDBクライアントSDKがなかったのでLeanで自作してみました！
+
+```lean
+import AwsLambda.Http
+import Lean.Data.Json
+
+namespace DynamoDb
+open Lean
+
+structure Item where
+  id : String
+  value : String
+  deriving ToJson
+
+private structure StringAttribute where
+  S : String
+  deriving ToJson, FromJson
+
+private structure ItemAttributes where
+  id : StringAttribute
+  value : StringAttribute
+  deriving ToJson, FromJson
+
+private structure PutRequest where
+  TableName : String
+  Item : ItemAttributes
+  deriving ToJson
+
+private structure ItemKey where
+  id : StringAttribute
+  deriving ToJson
+
+private structure GetRequest where
+  TableName : String
+  Key : ItemKey
+  ConsistentRead : Bool := true
+  deriving ToJson
+
+private structure GetResponse where
+  Item : Option ItemAttributes
+  deriving FromJson
+
+private inductive Operation where
+  | getItem
+  | putItem
+
+private def Operation.target : Operation → String
+  | .getItem => "DynamoDB_20120810.GetItem"
+  | .putItem => "DynamoDB_20120810.PutItem"
+
+inductive Error where
+  | transport
+  | rejected (status : Nat)
+  | invalidResponse
+
+private abbrev Transport := Operation → Json → IO (Except Error String)
+
+structure Client where
+  private mk ::
+  private table : String
+  private send : Transport
+
+private def curlTransport (region : String) : Transport := fun operation payload => do
+  let suffix := if region.startsWith "cn-" then "amazonaws.com.cn" else "amazonaws.com"
+  let url := s!"https://dynamodb.{region}.{suffix}/"
+  try
+    IO.FS.withTempFile fun _ outputFile => do
+      -- curl expands the execution-role credentials inside the child process.
+      let args := #["-q", "--silent", "--noproxy", "*", "--globoff", "--proto", "=https",
+        "--connect-timeout", "3", "--max-time", "8", "--max-filesize",
+        toString AwsLambda.maxEventBytes, "--output", outputFile.toString,
+        "--write-out", "%{http_code}", "--aws-sigv4", s!"aws:amz:{region}:dynamodb",
+        "--variable", "%AWS_ACCESS_KEY_ID", "--variable", "%AWS_SECRET_ACCESS_KEY",
+        "--variable", "%AWS_SESSION_TOKEN",
+        "--expand-user", "{{AWS_ACCESS_KEY_ID}}:{{AWS_SECRET_ACCESS_KEY}}",
+        "--expand-header", "X-Amz-Security-Token: {{AWS_SESSION_TOKEN}}",
+        "--header", "Content-Type: application/x-amz-json-1.0",
+        "--header", s!"X-Amz-Target: {operation.target}", "--data-binary", "@-", "--", url]
+      let out ← IO.Process.output { cmd := "curl", args } (some payload.compress)
+      let some status := out.stdout.toNat? | return .error .transport
+      if out.exitCode != 0 then return .error .transport
+      if status != 200 then return .error (.rejected status)
+      return .ok (← IO.FS.readFile outputFile)
+  catch _ =>
+    return .error .transport
+
+def Client.fromEnvironment : IO Client := do
+  let some table ← IO.getEnv "DYNAMODB_TABLE_NAME"
+    | throw (IO.userError "Missing DynamoDB table name")
+  let some region ← IO.getEnv "AWS_REGION"
+    | throw (IO.userError "Missing AWS region")
+  if table.isEmpty then throw (IO.userError "Missing DynamoDB table name")
+  let validRegionChar := fun c => ('a' ≤ c && c ≤ 'z') || ('0' ≤ c && c ≤ '9') || c == '-'
+  unless !region.isEmpty && region.length ≤ 63 && region.toList.all validRegionChar do
+    throw (IO.userError "Invalid AWS region")
+  return ⟨table, curlTransport region⟩
+
+def Client.putItem (client : Client) (item : Item) : IO (Except Error Unit) := do
+  let request : PutRequest := { TableName := client.table, Item := ⟨⟨item.id⟩, ⟨item.value⟩⟩ }
+  return (← client.send .putItem (toJson request)).map fun _ => ()
+
+def Client.getItem (client : Client) (id : String) : IO (Except Error (Option Item)) := do
+  let request : GetRequest := { TableName := client.table, Key := ⟨⟨id⟩⟩ }
+  match ← client.send .getItem (toJson request) with
+  | .error error => return .error error
+  | .ok body =>
+    match Json.parse body >>= fromJson? (α := GetResponse) with
+    | .error _ => return .error .invalidResponse
+    | .ok result => return .ok (result.Item.map fun item => ⟨item.id.S, item.value.S⟩)
+
+end DynamoDb
+```
+
+そして Lambda側で以下のように使っています！
+
+```lean
+import AwsLambda
+import DynamoDb
+
+open Lean AwsLambda
+
+-- パスパラメータの定義
+private structure PathParameters where
+  id : String
+  deriving FromJson
+
+-- HTTPリクエストのイベント定義
+private structure HttpEvent where
+  version : String
+  routeKey : String
+  pathParameters : Option PathParameters
+  body : Option String
+  isBase64Encoded : Bool
+  deriving FromJson
+
+private structure PutBody where
+  value : String
+  deriving FromJson
+
+-- HTTPレスポンスの定義
+private structure HttpResponse where
+  statusCode : Nat
+  headers : Json := Json.mkObj [("content-type", toJson "application/json")]
+  body : String
+  isBase64Encoded : Bool := false
+  deriving ToJson
+
+private def respond (statusCode : Nat) (body : Json) : HttpResponse :=
+  { statusCode, body := body.compress }
+
+private def message (status : Nat) (text : String) : HttpResponse :=
+  respond status (Json.mkObj [("message", toJson text)])
+
+-- DynamoDBのデータを読み込むメソッド
+private def readItem (client : DynamoDb.Client) (id : String) : IO HttpResponse := do
+  -- getItemで値を読み取る
+  match ← client.getItem id with
+  | .ok (some item) => return respond 200 (toJson item)
+  | .ok none => return message 404 "Item not found."
+  | .error _ => return message 502 "Storage request failed."
+
+-- DynamoDBにデータを書き込むメソッド
+private def writeItem (client : DynamoDb.Client) (id : String) (event : HttpEvent) :
+    IO HttpResponse := do
+  if event.isBase64Encoded then
+    return message 400 "Send a JSON body as text."
+  let some body := event.body | return message 400 "Send a JSON body with a string value."
+  let .ok input := Json.parse body >>= fromJson? (α := PutBody)
+    | return message 400 "Send a JSON body with a string value."
+  if input.value.utf8ByteSize > 16 * 1024 then
+    return message 413 "Value exceeds 16 KiB."
+  let item : DynamoDb.Item := ⟨id, input.value⟩
+  -- putItemでデータを書き込む
+  match ← client.putItem item with
+  | .ok () => return respond 200 (toJson item)
+  | .error _ => return message 502 "Storage request failed."
+
+-- ハンドラーメソッド
+private def handler (client : DynamoDb.Client) (event : HttpEvent) : IO HttpResponse := do
+  if event.version != "2.0" then
+    return message 400 "Expected an HTTP API payload version 2.0."
+  let some path := event.pathParameters | return message 400 "Missing item ID."
+  if path.id.isEmpty || path.id.utf8ByteSize > 128 then
+    return message 400 "Item ID must be between 1 and 128 UTF-8 bytes."
+  -- メソッドの種類によって呼び出すメソッドを切り替え
+  match event.routeKey with
+  | "GET /items/{id}" => readItem client path.id
+  | "PUT /items/{id}" => writeItem client path.id event
+  | _ => pure (message 404 "Route not found.")
+
+-- メイン関数
+def main : IO Unit :=
+  Lambda.runWithInit do
+    let client ← DynamoDb.Client.fromEnvironment
+    return fun _ => handler client
 ```
 
 # まとめ
