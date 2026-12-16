@@ -161,6 +161,48 @@ const fn = new lambda.DockerImageFunction(stack, id, {
 
 # 早速試してみよう！
 
+サンプルとして実装したサーバーレスアプリケーションをCDKでデプロイしてみようと思います！
+
+**API Gateway** + **Lambda** + **DynamoDB** で作るAPIです！
+
+CDKスタックファイルは以下のフォルダに格納されています！
+
+[https://github.com/mashharuki/lean-lambda-runtime/tree/main/infra/apigateway-lambda-dynamodb](https://github.com/mashharuki/lean-lambda-runtime/tree/main/infra/apigateway-lambda-dynamodb)
+
+では動かすためのセットアップを行います！
+
+```bash
+git clone https://github.com/mashharuki/lean-lambda-runtime.git
+# CDKスタックをデプロイ
+make deploy CDK_PROJECT=apigateway-lambda-dynamodb
+```
+
+正常にデプロイされれば以下のように表示されるはずです！
+
+```bash
+
+```
+
+早速APIを呼び出してみましょう！
+
+```bash
+(
+  set -e
+  items_url="$(aws cloudformation describe-stacks --stack-name LeanApiGatewayDynamoDb \
+    --query "Stacks[0].Outputs[?OutputKey=='ItemsUrl'].OutputValue | [0]" --output text)"
+  curl -fsS --request PUT --json '{"value":"Hello from Lean"}' "$items_url/demo"
+  printf '\n'
+  curl -fsS "$items_url/demo"
+  printf '\n'
+)
+```
+
+検証が終わったら忘れずにクリーンアップしましょう！
+
+```bash
+(cd infra/apigateway-lambda-dynamodb && npx --no-install cdk destroy LeanApiGatewayDynamoDb)
+```
+
 # まとめ
 
 今回はここまでになります！
