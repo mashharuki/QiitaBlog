@@ -62,7 +62,9 @@ https://mashharuki.github.io/lean-lambda-runtime/docs/cdk-quickstart
 
 ## 仕組み
 
-前回はLean4でAPIサーバーを立ち上げました。では、Lambdaで動かす場合もHTTPサーバーを立ち上げておく必要があるんでしょうか？？
+前回はLean4でAPIサーバーを立ち上げました。
+
+では、Lambdaで動かす場合もHTTPサーバーを立ち上げておく必要があるんでしょうか？？
 
 実は今回、**Lean4のプログラムの方からLambdaに次のイベントを取りに行く**ようにしています！
 
@@ -71,14 +73,15 @@ https://mashharuki.github.io/lean-lambda-runtime/docs/cdk-quickstart
 普段Node.jsでLambda関数を書くときって、こんな感じでハンドラーを定義しますよね。
 
 ```js
+/**
+ * シンプルなハンドラーの例 
+ */
 export const handler = async (event) => {
   return { message: `Hello, ${event.name}!` };
 };
 ```
 
-ここでふと疑問に思ったのが、**誰がこの`handler`を呼び出しているんだろう？** ということです。
-
-Lambdaからイベントを受け取って、ハンドラーを呼び出して、結果をLambdaに返す。この一連の処理を担当してくれているのがランタイムです！
+> Lambdaからイベントを受け取って、ハンドラーを呼び出して結果をLambdaに返す。この一連の処理を担当してくれているのがランタイムです！
 
 AWSはこのやり取りのために[Lambda Runtime API](https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/runtimes-api.html)というHTTP APIを用意しています。今回はこのAPIを呼び出す部分もLean4で書いてみました！
 
@@ -100,29 +103,35 @@ sequenceDiagram
     end
 ```
 
-図は正常に処理できたときの流れです。パスの共通部分の`/2018-06-01/runtime`は省略しています。
+図は正常に処理できたときの流れです。
 
-ポイントは最初の矢印の向きです！ ランタイムが`GET /invocation/next`を送ると、イベントが届くまでLambdaが応答を待ってくれます。空振りするたびに何度もGETする必要はありません。
+:::note
+ポイントは最初の矢印の向きです！ 
+
+ランタイムが`GET /invocation/next`を送ると、イベントが届くまでLambdaが応答を待ってくれます。空振りするたびに何度もGETする必要はありません。
+:::
 
 ### Lean4で書いたプログラムをどうやって起動するの？
 
 Lean4は定理証明に使えるだけでなく、書いたプログラムをネイティブバイナリにコンパイルできます！
 
-例えばリポジトリのルートから、Lean4のビルドツールであるLakeを使ってHello Worldをビルドしてみます。
+例えばリポジトリのルートからLean4のビルドツールであるLakeを使ってHello Worldをビルドしてみます。
 
 ```bash
 (cd lean && lake build hello)
 ```
 
-これで`lean/.lake/build/bin/hello`という実行ファイルができます。中にはハンドラーも、先ほどの図のランタイムも入っています。
+これで`lean/.lake/build/bin/hello`という実行ファイルができます。
 
-あとはこの実行ファイルを[カスタムランタイムの起動ファイル](https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/runtimes-custom.html)である`bootstrap`として配置します。Lambdaが実行環境を立ち上げると、ここからLean4の`main`が動き出すわけです！
+> 中にはハンドラーも先ほどの図のランタイムも入っています。
+
+あとはこの実行ファイルを[カスタムランタイムの起動ファイル](https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/runtimes-custom.html)である`bootstrap`として配置します。Lambdaが実行環境を立ち上げるとここからLean4の`main`が動き出すわけです！
 
 ### Lambda Runtime APIとの通信をLean4で実装する
 
-では、起動した後にどんな処理をしているのか、[Runtime.lean](https://github.com/mashharuki/lean-lambda-runtime/blob/main/lean/AwsLambda/Runtime.lean)を見てみましょう！
+では、起動した後にどんな処理をしているのか [Runtime.lean](https://github.com/mashharuki/lean-lambda-runtime/blob/main/lean/AwsLambda/Runtime.lean)を見てみましょう！
 
-`runWithInit`で環境変数`AWS_LAMBDA_RUNTIME_API`から接続先を取得したら、以下の`serve`を呼び出します。今回はHTTP通信に`curl`を使っています。
+`runWithInit`で環境変数`AWS_LAMBDA_RUNTIME_API`から接続先を取得したら以下の`serve`を呼び出します。今回はHTTP通信に`curl`を使っています。
 
 ```lean
 def serve [FromJson α] [ToJson β] (api : RuntimeApi)
@@ -139,9 +148,9 @@ def serve [FromJson α] [ToJson β] (api : RuntimeApi)
 repeat step api handler
 ```
 
-`prepare`でハンドラーを一度準備したら、あとは`step`を繰り返すだけです。先ほどの図のループ1周が、ちょうど`step`の1回分にあたります！
+`prepare`でハンドラーを一度準備したらあとは`step`を繰り返すだけです。
 
-[`step`の実装](https://github.com/mashharuki/lean-lambda-runtime/blob/main/lean/AwsLambda/Runtime.lean#L6-L24)から、イベントを受け取って結果を返す部分を抜き出してみます。
+[`step`の実装](https://github.com/mashharuki/lean-lambda-runtime/blob/main/lean/AwsLambda/Runtime.lean#L6-L24)からイベントを受け取って結果を返す部分を抜き出してみます。
 
 ```lean
 -- 次のイベントを取得して、レスポンスヘッダーからIDを取り出す
@@ -158,13 +167,13 @@ match outcome with
 | .error kind => api.post (path ++ "error") (errorJson kind)
 ```
 
-例えばリクエストIDが`abc123`なら、成功したときの送信先は`/invocation/abc123/response`です。ハンドラーで例外が発生した場合は`/invocation/abc123/error`に報告します。
+例えばリクエストIDが`abc123`なら成功したときの送信先は`/invocation/abc123/response`です。ハンドラーで例外が発生した場合は`/invocation/abc123/error`に報告します。
 
-このように**受け取ったIDをそのまま返送先に使う**ことで、どの呼び出しに対する結果なのかが分かるようになっています！
+このように**受け取ったIDをそのまま返送先に使う**ことでどの呼び出しに対する結果なのかが分かるようになっています！
 
 ### イベントのJSONをLean4の型に変換する
 
-では、イベントを取得してから結果を返すまでの間に何をしているんでしょうか？
+ではイベントを取得してから結果を返すまでの間に何をしているんでしょうか？
 
 ここで登場するのが[Handler.lean](https://github.com/mashharuki/lean-lambda-runtime/blob/main/lean/AwsLambda/Handler.lean)の`dispatch`です。`step`の中で`dispatch handler ctx reply.body`と呼び出しています。
 
@@ -178,7 +187,7 @@ def dispatch [FromJson α] [ToJson β] (handler : Context → α → IO β)
     catch _ => return .error "HandlerError"
 ```
 
-`α`は入力の型、`β`は出力の型です。`[FromJson α]`でJSONから入力を読み取れること、`[ToJson β]`で出力をJSONに変換できることを要求しています。
+`α`は入力の型、`β`は出力の型です。`[FromJson α]`でJSONから入力を読み取れることと`[ToJson β]`で出力をJSONに変換できることを要求しています。
 
 実際に[Hello Worldのコード](https://github.com/mashharuki/lean-lambda-runtime/blob/main/lean/examples/hello-world/Main.lean)と見比べると分かりやすいです！
 
@@ -211,7 +220,7 @@ def main : IO Unit := Lambda.run handler
 
 逆に`{"name":123}`が届いたらどうなるでしょうか？ `name`は`String`なので変換に失敗し、ハンドラーを呼び出す前に`InvalidEvent`が返ります。
 
-`deriving FromJson`と`deriving ToJson`で変換処理をLean4に生成してもらえるので、ハンドラーの中では最初から`req.name`を文字列として扱えるのが嬉しいですね！
+`deriving FromJson`と`deriving ToJson`で変換処理をLean4に生成してもらえるのでハンドラーの中では最初から`req.name`を文字列として扱えるのが嬉しいですね！
 
 ### DockerコンテナにしてLambdaにデプロイする
 
@@ -241,9 +250,9 @@ flowchart TD
     E --> F["Lambdaが起動"]
 ```
 
-マルチステージビルドにしているので、実行用イメージにLean4のコンパイラやLakeを入れずに済みます。
+マルチステージビルドにしているので実行用イメージにLean4のコンパイラやLakeを入れずに済みます。
 
-では、後ほど紹介するDynamoDBのサンプルとHello Worldをどうやって切り替えるのかというと、ビルド時に渡す`LEAN_EXECUTABLE`を変えています！
+次に、後ほど紹介するDynamoDBのサンプルとHello Worldをどうやって切り替えるのかというとビルド時に渡す`LEAN_EXECUTABLE`を変えています！
 
 | ビルド対象 | サンプル |
 |---|---|
@@ -401,7 +410,7 @@ LeanApiGatewayDynamoDb.TableName = LeanApiGatewayDynamoDb-Items<固有値>
 
 # コードの解説
 
-先ほどの`PUT /items/demo`で、`demo`と`Hello from Lean`がどうやって1件のデータになるのか追いかけてみましょう！
+先ほどの`PUT /items/demo`の中で`demo`と`Hello from Lean`がどうやって1件のデータになるのか追いかけてみましょう！
 
 ## DynamoDBクライアントはいつ作る？
 
@@ -434,7 +443,7 @@ match ← client.putItem item with
 
 URLから取得した`id`とリクエストボディから取得した`value`がここで合流します！
 
-ちなみに、DynamoDBへの書き込みに失敗して`502`を返した場合も、ハンドラーは`HttpResponse`を返せています。そのためランタイムは`/response`に結果を送ります。先ほどの`/error`を使うのは、ハンドラーで例外が発生した場合などです。APIのHTTPステータスとLambdaの呼び出しエラーは区別しているんですね！
+ちなみに、DynamoDBへの書き込みに失敗して`502`を返した場合もハンドラーは`HttpResponse`を返せています。そのためランタイムは`/response`に結果を送ります。先ほどの`/error`を使うのはハンドラーで例外が発生した場合などです。APIのHTTPステータスとLambdaの呼び出しエラーは区別しているんですね！
 
 今回は[GetItemとPutItemに対応したクライアント](https://github.com/mashharuki/lean-lambda-runtime/blob/main/lean/examples/apigateway-lambda-dynamodb/DynamoDb.lean)もLean4で自作しました。DynamoDBへのHTTPSリクエストの署名には`curl`の`--aws-sigv4`を使っています！
 
@@ -641,13 +650,15 @@ def main : IO Unit :=
 
 # まとめ
 
-「前回作ったLean4のコードをLambdaでも動かせたらいいのに」というところから始めて、今回はランタイムまでLean4で作ってみました！
+「前回作ったLean4のコードをLambdaでも動かせたらいいのに」というところから始めて今回はランタイムまでLean4で作ってみました！
 
-個人的に一番面白かったのは、普段何気なく書いている`handler`が呼び出されるまでの流れを、`repeat step api handler`という1行で表現できたことです。
+形式検証ファーストな開発ができそうなのでもっといろんなパターンを試してみたいと思います！
 
-さらに、リクエストIDを取り違えないというルールを、実装と同じLean4でモデル化して証明するところまで試せました！
+> CDKスタックもLeanで実装できるようにしても良いかも！
+> 
+> 要件からCDKスタックを書き起こして形式検証もセットできそうだし
 
-実は今回取り上げたこのカスタムランタイムをテーマにJAWS DAYS 2027にワークショップのCFPを出してみました！
+あと実は、今回取り上げたこのカスタムランタイムをテーマにJAWS DAYS 2027にワークショップのCFPを出してみました！
 
 https://fortee.jp/jawsdays-2027/proposal/d635f3ce-eab8-44c3-8895-80be70e77441
 
