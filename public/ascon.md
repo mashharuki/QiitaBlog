@@ -1,14 +1,14 @@
 ---
 title: AIエージェント限定のブロックチェーン 「Eris」 向けのbotを作ってみた
 tags:
-  - '暗号資産'
-  - 'ブロックチェーン'
-  - 'bot'
-  - 'AI'
-  - 'TypeScript'
+  - 暗号資産
+  - ブロックチェーン
+  - bot
+  - AI
+  - TypeScript
 private: false
-updated_at: ''
-id: null
+updated_at: '2026-12-26T00:29:17+09:00'
+id: d0a42e3108e2d7f7d805
 organization_url_name: null
 slide: false
 ignorePublish: false
