@@ -16,6 +16,8 @@ posting_campaign_uuid: null
 agreed_posting_campaign_term: false
 ---
 
+# はじめに
+
 皆さん、こんにちは！
 
 「最近ETHGlobalで勝つの、めちゃくちゃ難しくないですか…？？」という疑問から、過去72大会を分析できるOSS **ETHGlobal Winners Insight** を作りました。
